@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f8d9c8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>A Little Anniversary Surprise — Jex & Len</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Allura&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Great+Vibes&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --peach: #f5c9b5;
+    --peach-light: #fff0e7;
+    --peach-deep: #d98f78;
+    --coral: #c96f68;
+    --ink: #704c49;
+    --muted: #a77b72;
+    --paper: #fffaf3;
+    --gold: #d7a86f;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    min-height: 100svh;
+    overflow: hidden;
+    color: var(--ink);
+    font-family: "Cormorant Garamond", Georgia, serif;
+    background:
+      radial-gradient(ellipse at 15% 15%, rgba(255,255,255,.82), transparent 36%),
+      radial-gradient(ellipse at 85% 80%, rgba(255,236,221,.9), transparent 38%),
+      linear-gradient(145deg, #fbe8dc, #f3c9b6 58%, #f8e1d2);
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  button { font: inherit; }
+  .scene {
+    position: relative;
+    min-height: 100svh;
+    width: 100%;
+    display: grid;
+    place-items: center;
+    padding: max(22px, env(safe-area-inset-top)) 18px max(22px, env(safe-area-inset-bottom));
+    isolation: isolate;
+  }
+  .ambient {
+    position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: -1;
+  }
+  .ambient::before, .ambient::after {
+    content: ""; position: absolute; border-radius: 50%; filter: blur(2px);
+    background: rgba(255,255,255,.23);
+  }
+  .ambient::before { width: 48vw; height: 48vw; top: -17vw; right: -10vw; }
+  .ambient::after { width: 55vw; height: 55vw; bottom: -28vw; left: -15vw; }
+  .glow {
+    position: absolute; width: 7px; height: 7px; border-radius: 50%;
+    background: rgba(255,255,255,.85); box-shadow: 0 0 18px 5px rgba(255,255,255,.5);
+    animation: twinkle 3.5s ease-in-out infinite;
+  }
+  @keyframes twinkle { 0%,100%{opacity:.18;transform:scale(.7)} 50%{opacity:.9;transform:scale(1.3)} }
+  .intro {
+    position: absolute; top: max(24px, env(safe-area-inset-top)); left: 16px; right: 16px;
+    text-align: center; color: rgba(112,76,73,.72); letter-spacing: .16em;
+    text-transform: uppercase; font: 10px/1.5 system-ui, sans-serif;
+  }
+  .card-stage {
+    position: relative; width: min( min(88vw, 430px), 72vh); aspect-ratio: .91;
+    display: grid; place-items: center; perspective: 1200px;
+  }
+  .envelope-wrap {
+    position: absolute; width: 100%; aspect-ratio: 1.32; bottom: 17%;
+    cursor: pointer; outline: none; transform-style: preserve-3d;
+    filter: drop-shadow(0 20px 22px rgba(130,76,63,.17));
+    transition: transform .8s cubic-bezier(.2,.8,.2,1), opacity .7s ease;
+  }
+  .envelope-wrap:focus-visible { filter: drop-shadow(0 0 0.4rem white) drop-shadow(0 20px 22px rgba(130,76,63,.17)); }
+  .envelope {
+    position: absolute; inset: 0; overflow: visible; border-radius: 10px;
+    background: linear-gradient(145deg, #f8d5c4, #eeb9a6);
+    border: 1px solid rgba(255,255,255,.62);
+  }
+  .env-back {
+    position: absolute; inset: 0; background: linear-gradient(145deg,#eeb9a6,#f7d1bf);
+    clip-path: polygon(0 0,100% 0,100% 100%,0 100%);
+    border-radius: 10px;
+  }
+  .env-left, .env-right {
+    position: absolute; inset: 0; background: linear-gradient(145deg,#f6cdbb,#e9ad9d);
+    clip-path: polygon(0 0,50% 56%,0 100%);
+    border-radius: 10px;
+  }
+  .env-right { clip-path: polygon(100% 0,50% 56%,100% 100%); background: linear-gradient(215deg,#f4c9b6,#e6a797); }
+  .env-bottom {
+    position: absolute; inset: 0; clip-path: polygon(0 100%,50% 48%,100% 100%);
+    background: linear-gradient(0deg,#e9aa9b,#f4c5b1);
+    border-radius: 10px;
+  }
+  .env-flap {
+    position: absolute; inset: 0; clip-path: polygon(0 0,100% 0,50% 58%);
+    background: linear-gradient(180deg,#fbe0d2,#efbba9);
+    transform-origin: top center; transform: rotateX(0deg); z-index: 4;
+    transition: transform .9s cubic-bezier(.2,.7,.2,1);
+    border-radius: 10px;
+  }
+  .seal {
+    position: absolute; z-index: 5; left: 50%; top: 53%; transform: translate(-50%,-50%);
+    width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center;
+    color: #fff7ee; font: 16px Georgia,serif; letter-spacing: .02em;
+    background: radial-gradient(circle at 32% 25%,#eaa69a,#c96f68 75%);
+    border: 2px solid rgba(255,244,232,.8); box-shadow: 0 4px 12px rgba(133,69,62,.2);
+    transition: opacity .25s ease, transform .4s ease;
+  }
+  .seal::after { content:""; position:absolute; inset:5px; border:1px solid rgba(255,255,255,.48); border-radius:50%; }
+  .envelope-label {
+    position: absolute; z-index: 6; bottom: -52px; width: 100%; text-align: center;
+    color: #936a61; font: 12px system-ui,sans-serif; letter-spacing: .13em;
+    text-transform: uppercase; animation: breathe 2.5s ease-in-out infinite;
+  }
+  @keyframes breathe { 0%,100%{opacity:.6; transform:translateY(0)} 50%{opacity:1;transform:translateY(-3px)} }
+  .letter {
+    position: absolute; width: 86%; height: 92%; left: 7%; top: 0;
+    border-radius: 9px; padding: clamp(22px,6vw,34px) 22px;
+    background:
+      radial-gradient(ellipse at 0 0, rgba(239,205,183,.18), transparent 42%),
+      var(--paper);
+    border: 1px solid rgba(210,169,139,.5);
+    box-shadow: 0 18px 38px rgba(126,75,61,.15);
+    text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    opacity: 0; transform: translateY(48px) scale(.94); pointer-events: none;
+    transition: transform 1s cubic-bezier(.18,.8,.2,1), opacity .65s ease;
+    z-index: 1;
+  }
+  .letter::before {
+    content:""; position:absolute; inset:9px; border:1px solid rgba(215,168,111,.45); border-radius:5px; pointer-events:none;
+  }
+  .letter-top {
+    color: var(--peach-deep); font: 10px system-ui,sans-serif; letter-spacing:.23em; text-transform:uppercase;
+    margin-bottom: 17px;
+  }
+  .letter-flower { font-size: 31px; line-height: 1; margin-bottom: 14px; filter: drop-shadow(0 3px 3px rgba(201,111,104,.15)); }
+  h1 {
+    margin: 0 0 7px; font-family: "Great Vibes", "Brush Script MT", cursive;
+    font-size: clamp(48px,12vw,65px); line-height: .98;
+    font-weight: 400; color: #bd716b; letter-spacing: 0;
+  }
+  .names { margin: 0 0 22px; font-family: "Allura", cursive; font-size: 29px; line-height: 1;
+    color: #9c7167; font-weight: 400; }
+  .message {
+    max-width: 280px; margin: 0; font-family: "Cormorant Garamond", Georgia, serif;
+    font-size: clamp(22px,5.6vw,27px); line-height: 1.35; font-style: italic;
+    color: #775650; white-space: pre-line;
+  }
+  .letter-divider { width: 52px; height: 1px; background: #dfb99d; margin: 22px auto 17px; }
+  .signoff { font-family: "Allura", cursive; font-size: 23px; line-height: 1.1; color: #b17c70; font-style: normal; }
+  .envelope-wrap.open { transform: translateY(48%) scale(.82); opacity: 0; pointer-events: none; }
+  .envelope-wrap.open .env-flap { transform: rotateX(180deg); }
+  .envelope-wrap.open .seal { opacity: 0; transform: translate(-50%,-50%) scale(.5); }
+  .letter.revealed { opacity: 1; transform: translateY(-2%) scale(1); pointer-events: auto; transition-delay: .42s; z-index: 3; }
+  .letter.revealed .letter-content { animation: textReveal .9s .85s both; }
+  @keyframes textReveal { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+  .replay {
+    position: absolute; bottom: max(24px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%);
+    border: 1px solid rgba(169,111,96,.45); border-radius: 999px; padding: 11px 19px;
+    color: #95675e; background: rgba(255,250,243,.56); backdrop-filter: blur(10px);
+    font: 12px system-ui,sans-serif; letter-spacing: .08em; cursor: pointer;
+    opacity: 0; pointer-events: none; transition: opacity .5s ease;
+  }
+  .replay.show { opacity: 1; pointer-events: auto; }
+  .replay:active { transform: translateX(-50%) scale(.97); }
+  .particle-layer { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 8; }
+  .particle {
+    position: absolute; left: var(--x); top: var(--y); font-size: var(--size);
+    opacity: 0; transform: translate(-50%,-50%) scale(.3) rotate(0deg);
+    animation: burst var(--duration) cubic-bezier(.16,.72,.24,1) var(--delay) forwards;
+    filter: drop-shadow(0 3px 5px rgba(166,101,89,.12));
+    will-change: transform, opacity;
+  }
+  @keyframes burst {
+    0% { opacity:0; transform:translate(-50%,-50%) scale(.25) rotate(0deg); }
+    12% { opacity:1; }
+    65% { opacity:.95; }
+    100% { opacity:0; transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1) rotate(var(--rot)); }
+  }
+  .floaty {
+    position: absolute; bottom: -50px; left: var(--x); font-size: var(--size); opacity: 0;
+    animation: floatUp var(--duration) linear var(--delay) infinite;
+  }
+  @keyframes floatUp {
+    0% { opacity:0; transform:translate3d(0,0,0) rotate(0deg); }
+    10% { opacity:.8; }
+    85% { opacity:.7; }
+    100% { opacity:0; transform:translate3d(var(--drift),-115svh,0) rotate(var(--rot)); }
+  }
+  .hidden { display: none !important; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  }
+  @media (max-height: 620px) {
+    .card-stage { width: min(58vw, 330px); }
+    .intro { top: 10px; }
+    .replay { bottom: 10px; }
+    .letter { padding: 16px 18px; }
+    .letter-top { margin-bottom: 8px; }
+    .letter-flower { margin-bottom: 7px; font-size: 24px; }
+    h1 { font-size: 43px; margin-bottom: 5px; }
+    .names { margin-bottom: 10px; }
+    .message { font-size: 20px; }
+    .letter-divider { margin: 10px auto; }
+  }
+</style>
+</head>
+<body>
+<main class="scene" id="scene">
+  <div class="ambient" aria-hidden="true" id="ambient"></div>
+  <div class="intro">a little something, just for you</div>
+
+  <section class="card-stage" aria-label="Interactive anniversary card">
+    <article class="letter" id="letter" aria-live="polite">
+      <div class="letter-content">
+        <div class="letter-top">with all my love</div>
+        <div class="letter-flower" aria-hidden="true">🌷</div>
+        <h1>Happy<br>Anniversary</h1>
+        <p class="names">Jex &amp; Len</p>
+        <div class="letter-divider"></div>
+        <p class="message">Happy Anniversary.<br>Love u always.</p>
+        <div class="letter-divider"></div>
+        <div class="signoff">forever a little more, every day ♡</div>
+      </div>
+    </article>
+
+    <div class="envelope-wrap" id="envelope" role="button" tabindex="0" aria-label="Open your anniversary card">
+      <div class="envelope">
+        <div class="env-back"></div>
+        <div class="env-left"></div>
+        <div class="env-right"></div>
+        <div class="env-bottom"></div>
+        <div class="env-flap"></div>
+        <div class="seal">J<span style="font-size:11px"> & </span>L</div>
+      </div>
+      <div class="envelope-label">tap to open ♡</div>
+    </div>
+  </section>
+
+  <div class="particle-layer" id="particles" aria-hidden="true"></div>
+  <button class="replay" id="replay" type="button">↻ &nbsp; experience it again</button>
+</main>
+
+<script>
+(() => {
+  const envelope = document.getElementById('envelope');
+  const letter = document.getElementById('letter');
+  const replay = document.getElementById('replay');
+  const particles = document.getElementById('particles');
+  const ambient = document.getElementById('ambient');
+  let opened = false;
+  let audioContext = null;
+  let musicTimer = null;
+  let musicStarted = false;
+
+  // A few soft ambient glimmers in the background.
+  for (let i = 0; i < 18; i++) {
+    const glow = document.createElement('i');
+    glow.className = 'glow';
+    glow.style.left = (5 + Math.random() * 90) + '%';
+    glow.style.top = (8 + Math.random() * 84) + '%';
+    glow.style.animationDelay = (Math.random() * 4) + 's';
+    glow.style.animationDuration = (2.5 + Math.random() * 3) + 's';
+    ambient.appendChild(glow);
+  }
+
+  function burst() {
+    const symbols = ['♡','♥','🌸','🌼','🦋','✨','✦','🌷','❀','💗','🌺'];
+    const count = 62;
+    for (let i = 0; i < count; i++) {
+      const p = document.createElement('span');
+      p.className = 'particle';
+      p.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+      p.style.setProperty('--x', (50 + (Math.random() * 12 - 6)) + '%');
+      p.style.setProperty('--y', (54 + (Math.random() * 10 - 5)) + '%');
+      p.style.setProperty('--size', (15 + Math.random() * 20) + 'px');
+      p.style.setProperty('--dx', (Math.random() * 2 - 1) * Math.min(innerWidth * .48, 230) + 'px');
+      p.style.setProperty('--dy', (-55 - Math.random() * Math.min(innerHeight * .72, 520)) + 'px');
+      p.style.setProperty('--rot', (Math.random() * 540 - 270) + 'deg');
+      p.style.setProperty('--duration', (2.5 + Math.random() * 2.8) + 's');
+      p.style.setProperty('--delay', (Math.random() * .65) + 's');
+      particles.appendChild(p);
+      setTimeout(() => p.remove(), 6200);
+    }
+  }
+
+  function startFloaties() {
+    if (particles.querySelector('.floaty')) return;
+    const symbols = ['♡','🌸','🦋','✨','✦','🌷','❀','💗'];
+    for (let i = 0; i < 17; i++) {
+      const p = document.createElement('span');
+      p.className = 'floaty';
+      p.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+      p.style.setProperty('--x', Math.random() * 100 + '%');
+      p.style.setProperty('--size', (14 + Math.random() * 17) + 'px');
+      p.style.setProperty('--drift', (Math.random() * 150 - 75) + 'px');
+      p.style.setProperty('--rot', (Math.random() * 360 - 180) + 'deg');
+      p.style.setProperty('--duration', (9 + Math.random() * 10) + 's');
+      p.style.setProperty('--delay', (Math.random() * 10) + 's');
+      particles.appendChild(p);
+    }
+  }
+
+  // Gentle original ambient tones, generated locally; no audio file or download needed.
+  function startMusic() {
+    if (musicStarted) return;
+    musicStarted = true;
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      audioContext = new AudioCtx();
+      if (audioContext.state === 'suspended') audioContext.resume();
+      const master = audioContext.createGain();
+      master.gain.value = 0.035;
+      master.connect(audioContext.destination);
+
+      const notes = [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880, 698.46];
+      let index = 0;
+      const playNote = () => {
+        if (!audioContext || audioContext.state === 'closed') return;
+        const now = audioContext.currentTime;
+        const osc = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = notes[index % notes.length];
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(0.42, now + 0.12);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.25);
+        osc.connect(gain); gain.connect(master);
+        osc.start(now); osc.stop(now + 1.3);
+        index++;
+      };
+      playNote();
+      musicTimer = setInterval(playNote, 760);
+    } catch (e) {
+      // The card still works if audio is unavailable or disabled.
+    }
+  }
+
+  function openCard() {
+    if (opened) return;
+    opened = true;
+    startMusic();
+    envelope.classList.add('open');
+    burst();
+    setTimeout(() => {
+      letter.classList.add('revealed');
+      startFloaties();
+      replay.classList.add('show');
+    }, 320);
+  }
+
+  function resetCard() {
+    opened = false;
+    letter.classList.remove('revealed');
+    envelope.classList.remove('open');
+    replay.classList.remove('show');
+    particles.innerHTML = '';
+    setTimeout(() => { /* allow the envelope to settle before it can be opened again */ }, 50);
+  }
+
+  envelope.addEventListener('click', openCard);
+  envelope.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      openCard();
+    }
+  });
+  replay.addEventListener('click', () => {
+    resetCard();
+    setTimeout(openCard, 450);
+  });
+})();
+</script>
+</body>
+</html>
